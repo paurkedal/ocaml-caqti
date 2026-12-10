@@ -1,4 +1,4 @@
-(* Copyright (C) 2021--2023  Petter A. Urkedal <paurkedal@gmail.com>
+(* Copyright (C) 2021--2026  Petter A. Urkedal <paurkedal@gmail.com>
  *
  * This library is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License as published by
@@ -20,6 +20,7 @@ module Fiber = struct
   let return x = x
   let catch f g = try f () with exn -> g exn
   let fail = raise
+  let finally f g = try let y = f () in g (); y with exn -> g (); raise exn
   module Infix = struct
     let (>>=) x f = f x
     let (>|=) x f = f x

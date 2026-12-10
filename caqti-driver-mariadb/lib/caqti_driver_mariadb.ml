@@ -626,10 +626,12 @@ struct
          | Ok (), Error err -> transaction_failed "# SET autocommit = 1" err)
 
       let rollback () = using_db @@ fun () ->
-        Mdb.rollback db >>=
-        (function
-         | Ok () -> Fiber.return (Ok ())
-         | Error err -> transaction_failed "# ROLLBACK" err)
+        Mdb.rollback db >>= fun rollback_result ->
+        Mdb.autocommit db true >>= fun autocommit_result ->
+        (match rollback_result, autocommit_result with
+         | Ok (), Ok () -> Fiber.return (Ok ())
+         | Error err, _ -> transaction_failed "# ROLLBACK" err
+         | Ok (), Error err -> transaction_failed "# SET autocommit = 1" err)
 
       let set_statement_timeout t =
         call ~f:Response.exec Q.set_statement_timeout

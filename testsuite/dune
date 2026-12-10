@@ -76,7 +76,8 @@
     test_failure
     test_parallel
     test_param
-    test_sql)
+    test_sql
+    test_transaction)
   (libraries caqti caqti.platform ptime.clock.os testlib testlib_tls))
 
 ; Instantiations of the testsuite.

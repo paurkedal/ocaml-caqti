@@ -30,6 +30,8 @@ module Fiber = struct
 
   let fail exn = Error.raise (Error.of_exn exn)
 
+  let finally f g = Monitor.protect f ~finally:g
+
   module Infix = struct
     let (>>=) = (>>=)
     let (>|=) = (>>|)

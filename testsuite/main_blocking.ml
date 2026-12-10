@@ -22,6 +22,7 @@ module Test_error_cause = Test_error_cause.Make (Testlib_blocking)
 module Test_param = Test_param.Make (Testlib_blocking)
 module Test_sql = Test_sql.Make (Testlib_blocking)
 module Test_failure = Test_failure.Make (Testlib_blocking)
+module Test_transaction = Test_transaction.Make (Testlib_blocking)
 module Test_connect = Test_connect.Make (Testlib_blocking)
 
 let mk_test (name, connect, pool) =
@@ -41,6 +42,7 @@ let mk_test (name, connect, pool) =
     List.map pass_conn Test_param.test_cases @
     List.map pass_conn Test_failure.test_cases @
     List.map pass_pool Test_sql.pool_test_cases @
+    List.map pass_connect Test_transaction.test_cases @
     List.map pass_connect Test_connect.test_cases
   in
   (name, test_cases)

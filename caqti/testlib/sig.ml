@@ -50,6 +50,8 @@ module type Ground = sig
 
     val fail : exn -> 'a t
 
+    val finally : (unit -> 'a t) -> (unit -> unit t) -> 'a t
+
   end
 
   val or_fail : ('a, [< Caqti.Error.t]) result -> 'a Fiber.t

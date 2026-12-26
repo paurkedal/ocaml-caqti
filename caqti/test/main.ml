@@ -20,6 +20,7 @@ let tests = [
   "query", Test_query.test_cases;
   "request", Test_request.test_cases;
   "request_cache", Test_request_cache.test_cases;
+  "request_utils", Test_request_utils.test_cases;
   "row_type", Test_row_type.test_cases;
   "switch", Test_switch.test_cases;
   "version", Test_version.test_cases;

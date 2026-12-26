@@ -133,15 +133,19 @@ let rec encode_param
   fun ~uri f typ ->
   (match typ with
    | Field ft ->
-      (try f.write_value ~uri ft with
-       | Row_type.Reject msg -> reject_encode ~uri ~typ msg)
+      let write = f.write_value ~uri ft in
+      fun x acc ->
+        (try write x acc with
+         | Row_type.Reject msg -> reject_encode ~uri ~typ msg)
    | Option t ->
       let encode_none = encode_null_param ~uri f t in
       let encode_some = encode_param ~uri f t in
       (function None -> encode_none | Some x -> encode_some x)
    | Product (_, ts) ->
-      (try encode_param_of_product ~uri f ts with
-       | Row_type.Reject msg -> reject_encode ~uri ~typ msg)
+      let encode = encode_param_of_product ~uri f ts in
+      fun x acc ->
+        (try encode x acc with
+         | Row_type.Reject msg -> reject_encode ~uri ~typ msg)
    | Annot (_, t) -> encode_param ~uri f t)
 and encode_param_of_product
   : type a i. uri: _ -> _ -> (i, a) Row_type.product -> a -> 'b -> 'b =

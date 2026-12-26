@@ -70,7 +70,10 @@ type stdenv = <
 
 module Switch = struct
   include Eio.Switch
-  let run f = run f (* avoids compatibilty issues due to optional arguments *)
+
+  (* avoids compatibilty issues due to optional arguments *)
+  let run f = run f
+  let remove_hook h = remove_hook h
 end
 
 (* TODO: Log error. *)

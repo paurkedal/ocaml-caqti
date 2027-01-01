@@ -1,4 +1,4 @@
-(* Copyright (C) 2017--2026  Petter A. Urkedal <paurkedal@gmail.com>
+(* Copyright (C) 2017--2027  Petter A. Urkedal <paurkedal@gmail.com>
  *
  * This library is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License as published by
@@ -232,7 +232,9 @@ module type Populate = sig
     (unit, [> Error.call_or_retrieve | `Congested of 'err]) result fiber
   (** [populate table columns row_type seq] inputs the contents of [seq] into
       the database in whatever manner is most efficient as decided by the
-      driver. *)
+      driver.
+
+      Populate is currently not supported within transactions. *)
 end
 
 (** Full connection signature available to users. *)

@@ -1,4 +1,4 @@
-(* Copyright (C) 2026  Petter A. Urkedal <paurkedal@gmail.com>
+(* Copyright (C) 2026--2027  Petter A. Urkedal <paurkedal@gmail.com>
  *
  * This library is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License as published by
@@ -15,6 +15,8 @@
  * <http://www.gnu.org/licenses/> and <https://spdx.org>, respectively.
  *)
 
+open Caqti.Template
+
 module Make (Ground : Testlib.Sig.Ground) = struct
   open Ground
   open Ground.Fiber.Infix
@@ -28,7 +30,7 @@ module Make (Ground : Testlib.Sig.Ground) = struct
 
     let create_table =
       direct T.(unit -->. unit)
-      "CREATE TABLE caqti_test_rollback (i INTEGER NOT NULL)"
+      "CREATE TABLE caqti_test_rollback (i INTEGER PRIMARY KEY)"
 
     let insert_one =
       static T.(int -->. unit)
@@ -63,7 +65,27 @@ module Make (Ground : Testlib.Sig.Ground) = struct
     Alcotest.(check @@ list int) "table empty after rollback" [] xs1;
     Alcotest.(check @@ list int) "table nonempty after commit" [3] xs2
 
+  let test_populate connect =
+    let open Test_rollback_requests in
+
+    connect () >>= or_fail >>= fun c ->
+    let module C = (val c : CONNECTION) in
+
+    C.exec create_table () >>= or_fail >>= fun () ->
+    C.populate ~table:"caqti_test_rollback" ~columns:["i"] Row_type.int
+      (Stream.of_list [1; 2; 3; 1; 0]) >>= fun r1 ->
+    C.exec insert_one 11 >>= or_fail >>= fun () ->
+    C.collect_list select_all () >|= fun xs ->
+
+    (match r1 with
+     | Ok _ -> Alcotest.fail "undetected conflict"
+     | Error (`Request_failed _) -> ()
+     | Error _ -> Alcotest.fail "wrong error for conflict");
+    Alcotest.(check @@ result (list int) reject) "populate auto-rollback"
+      (Ok [11]) xs
+
   let test_cases = [
     "rollback", `Quick, test_rollback;
+    "populate", `Quick, test_populate;
   ]
 end

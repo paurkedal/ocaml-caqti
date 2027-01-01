@@ -1,4 +1,4 @@
-(* Copyright (C) 2019--2026  Petter A. Urkedal <paurkedal@gmail.com>
+(* Copyright (C) 2019--2027  Petter A. Urkedal <paurkedal@gmail.com>
  *
  * This library is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License as published by
@@ -87,9 +87,7 @@ struct
       (match res with
        | Ok () ->
           C.commit ()
-       | Error (`Congested err) ->
-          C.rollback () >>=? fun () ->
-          Fiber.return (Error (`Congested err))
        | Error err ->
+          C.rollback () >>=? fun () ->
           Fiber.return (Error err))
 end

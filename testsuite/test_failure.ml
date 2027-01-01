@@ -1,4 +1,4 @@
-(* Copyright (C) 2021--2026  Petter A. Urkedal <paurkedal@gmail.com>
+(* Copyright (C) 2021--2027  Petter A. Urkedal <paurkedal@gmail.com>
  *
  * This library is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License as published by
@@ -14,6 +14,8 @@
  * and the LGPL-3.0 Linking Exception along with this library.  If not, see
  * <http://www.gnu.org/licenses/> and <https://spdx.org>, respectively.
  *)
+
+open Caqti.Template
 
 module Q = struct
   open Caqti.Templater
@@ -72,9 +74,24 @@ module Make (Ground : Testlib.Sig.Ground) = struct
     test 5 >>= fun () ->
     Db.set_statement_timeout None >>= or_fail
 
+  let test_custom_encoder_error (module Db : CONNECTION) =
+    let insert_req =
+      let nonneg =
+        Row_type.custom
+          ~encode:(fun x -> if x < 0 then Error "negative" else Ok x)
+          ~decode:(fun x -> Ok x)
+          Row_type.int
+      in
+      Caqti.Templater.(direct T.(nonneg -->. unit) "SELECT ?")
+    in
+    (Db.exec insert_req (-1) >|= function
+     | Error (`Encode_rejected _) -> ()
+     | _ -> Alcotest.fail "Expected `Encode_rejected for encoding error.")
+
   let test_cases = [
     "raise in call", `Quick, test_raise_in_call raise;
     "fail in call", `Quick, test_raise_in_call Fiber.fail;
     "statement timeout", `Quick, test_statement_timeout;
+    "custom encoder error", `Quick, test_custom_encoder_error;
   ]
 end
